@@ -19,7 +19,9 @@ button,select{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:
 .bar2{height:8px;border-radius:4px;background:light-dark(#dde3ea,#2c3541);overflow:hidden;margin-bottom:10px}.bar2 i{display:block;height:100%}.bar2 i.good{background:var(--good)}.bar2 i.bad{background:var(--bad)}
 .kv2{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;font-size:14px;line-height:1.7;white-space:nowrap}.kv2 b{font-size:15px;margin-left:auto}.p .d{align-items:center;margin:2px 0 0;padding-bottom:8px;border-bottom:1px solid light-dark(#cfd6df,#343e4b);margin-bottom:8px}.sumc .p .d{border-bottom-color:light-dark(#c3d3f0,#2f4570)}.p .d b.pill{font-size:14px;padding:1px 10px}.ch2 svg{margin-top:14px}
 @media(max-width:480px){.p{padding:10px 8px}.kv2{font-size:13px}.kv2 b{font-size:14px}.kv2.g span{width:100%}}
-.ver{position:absolute;right:0;top:-18px;font-size:11px;opacity:.55}
+header h1{padding-top:14px}h1.t{font-size:30px}#th{position:absolute;right:36px;top:-22px;font-size:13px;min-height:30px;padding:0 6px;cursor:pointer}
+.ver{position:absolute;right:0;top:-15px;font-size:11px;opacity:.55}
+h1.t{margin:0}h1.t .ex{font-size:12px;font-weight:600;opacity:.65;margin-left:8px;white-space:nowrap}.sub{font-size:15px}
 .src{font-size:12px;opacity:.7;margin-top:4px}button{cursor:pointer}button:disabled{opacity:.55}:focus-visible{outline:3px solid var(--a);outline-offset:2px}
 .note{background:var(--zone);border-radius:8px;padding:12px 14px;margin-top:12px;font-size:15px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
@@ -44,14 +46,14 @@ summary{cursor:pointer;padding:10px 0;font-weight:500}
 @media(max-width:600px){.br .m{display:none}th,td{padding:8px 6px;font-size:14px}}
 #setup{max-width:520px;margin:24px auto}#setup label{display:block;margin-top:14px;font-size:14px}#setup input{font:inherit;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}#setup button{margin-top:16px;width:100%}[hidden]{display:none!important}
 main{padding-top:calc(24px + env(safe-area-inset-top))}
-</style></head><body><main>
-<header style="position:relative"><span class="ver mut">v1.0</span><h1>ยอดขาย sell-in เทียบเป้าและปีที่แล้ว</h1><div id="src" class="src mut"></div><div id="warn"></div></header>
+</style><script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script></head><body><main>
+<header style="position:relative"><span class="ver mut">v1.3</span><select id="th" aria-label="ธีม"><option value="auto">อัตโนมัติ</option><option value="light">สว่าง</option><option value="dark">มืด</option></select><h1 class="t">ยอด Sell-in<span class="ex">Ex VAT</span></h1><div class="sub">เทียบเป้า และปีที่แล้ว</div><div id="src" class="src mut"></div><div id="warn"></div></header>
 <form id="setup" hidden><p>เชื่อมต่อครั้งแรก: วางลิงก์และรหัสจากสคริปต์ของคุณ</p><label>ลิงก์สคริปต์ (ลงท้ายด้วย /exec)<input id="su" type="url" required autocomplete="off"></label><label>รหัสลับ<input id="sk" type="password" required autocomplete="off"></label><button>เชื่อมต่อ</button><p id="se" role="alert" class="bad"></p></form>
 <div id="app" hidden>
 <div class="hero" id="hero"></div>
-<section><h2>แต่ละห้าง</h2><div class="leg"><span><i class="t" style="background:var(--a)"></i>ยอดปี 2026</span><span><i class="t" style="background:none;border-top:2px dashed var(--mut)"></i>เป้า</span><span>M = ล้านบาท</span></div><div class="two" id="cards"></div></section>
+<section><h2>แต่ละห้าง</h2><div class="leg"><span><i class="t" style="background:var(--a)"></i>ยอดปี 2026</span><span><i class="t" style="background:none;border-top:2px dashed var(--mut)"></i>เป้า</span><span>M = ล้านบาท (ไม่รวม VAT)</span></div><div class="two" id="cards"></div></section>
 <section><div class="top"><h2>รายเดือนปี 2026</h2><label><span class="mut">ห้าง </span><select id="c1"></select></label></div>
-<div class="leg"><span><i style="background:var(--a)"></i>ยอดปี 2026</span><span><i style="background:var(--ly)"></i>ยอดปี 2025</span><span><i class="t"></i>เป้าปี 2026</span><span>% เติบโตจากปี 2025</span><span>หน่วย: ล้านบาท</span></div>
+<div class="leg"><span><i style="background:var(--a)"></i>ยอดปี 2026</span><span><i style="background:var(--ly)"></i>ยอดปี 2025</span><span><i class="t"></i>เป้าปี 2026</span><span>% เติบโตจากปี 2025</span><span>หน่วย: ล้านบาท (ไม่รวม VAT)</span></div>
 <div id="plot"></div><details><summary>ดูเป็นตาราง</summary><div class="scroll" id="mt"></div></details></section>
 <section><div class="top"><h2 id="bh">รายสาขา</h2><label><span class="mut">ห้าง </span><select id="c2"></select></label></div><p class="mut">ไฟล์เป้ามีเฉพาะระดับห้าง ตารางนี้จึงแสดงยอดเดือนล่าสุดอย่างเดียว</p><div id="bt"></div></section>
 <section id="foot"><div class="bar"><button id="re" type="button">ดึงข้อมูลล่าสุด</button><button id="xl" type="button">Export Excel</button><button id="cfg" type="button">ตั้งค่าใหม่</button><span id="st" role="status" class="mut"></span></div><div id="tips"></div></section>
@@ -94,7 +96,7 @@ const tg=(r,g)=>{if(g==null)return '';const x=r.act/r.tg-g,p=Math.abs(x*100).toF
 function draw(){
   const m=model(D), a=m.mon('all'), y=m.ytd('all'), mn=MO[m.M-1], rng=m.M>1?`ม.ค.–${mn}`:mn;
   const last=m.stamp, days=new Date(D.year,m.M,0).getDate();
-  $('src').textContent=`ข้อมูล ณ ${last?last.getDate()+' '+MO[last.getMonth()]+' '+last.getFullYear()+' เวลา '+String(last.getHours()).padStart(2,'0')+':'+String(last.getMinutes()).padStart(2,'0')+' น.':'ไม่ทราบเวลา'} · ${D.file}`;
+  $('src').textContent=`ข้อมูล ${last?last.getDate()+' '+MO[last.getMonth()]+' '+last.getFullYear()+' · '+String(last.getHours()).padStart(2,'0')+':'+String(last.getMinutes()).padStart(2,'0')+' น.':'ไม่ทราบเวลา'}`;
   const w=[],tips=[];
   if(!m.ok)w.push(`ไฟล์ล่าสุดเป็นข้อมูลปี ${D.year} แต่เป้าในหน้านี้มีเฉพาะปี 2026 จึงยังเทียบเป้าและปีที่แล้วไม่ได้ กรุณาส่งไฟล์เป้าปี ${D.year}`);
   if(D.other)w.push(`มียอด ${n0(D.other)} บาทของลูกค้านอก 4 ห้างในไฟล์ ซึ่งไม่ได้นำมารวม`);
@@ -166,7 +168,7 @@ async function exportXl(){
     for(const top of [21,37,45])for(let r=top;r<top+5;r++)for(let i=0;i<14;i++)style(String.fromCharCode(66+i)+r,{numFmt:'0.0%'});
     for(const top of [5,13,21,29,37,45])for(let r=top;r<top+5;r++)style('N'+r,{fill:{type:'pattern',pattern:'solid',fgColor:{argb:'FFEDEDED'}}});
     const t=m.stamp,p=v=>String(v).padStart(2,'0'),day=t?`${p(t.getDate())}-${p(t.getMonth()+1)}-${t.getFullYear()}`:'2026';
-    ws.getCell('A1').value=`ข้อมูลถึงเดือน ${MO[m.M-1]} ${D.year}${t?` ดึงเมื่อ ${day} ${p(t.getHours())}:${p(t.getMinutes())} น.`:''} (${D.file})`;
+    ws.getCell('A1').value=`ข้อมูลถึงเดือน ${MO[m.M-1]} ${D.year}${t?` ดึงเมื่อ ${day} ${p(t.getHours())}:${p(t.getMinutes())} น.`:''} (${D.file}) ยอดขายไม่รวม VAT`;
     wb.calcProperties.fullCalcOnLoad=true;
     save(`Target_Sales_in_Y2026_${day}.xlsx`,await wb.xlsx.writeBuffer());
     $('st').textContent='บันทึกไฟล์ Excel แล้ว';
@@ -226,6 +228,8 @@ $('setup').onsubmit=async e=>{e.preventDefault();const u=$('su').value.trim(),k=
   $('se').textContent='';LS.set('cfg',{u,k});const b=e.target.querySelector('button');b.disabled=true;b.textContent='กำลังเชื่อมต่อ…';await pull();b.disabled=false;b.textContent='เชื่อมต่อ'};
 $('cfg').onclick=()=>{LS.del('cfg');LS.del('last');location.reload()};
 $('c1').onchange=()=>chart(model(D));$('c2').onchange=()=>branch(model(D));$('re').onclick=pull;
+$('th').value=document.documentElement.dataset.theme||'auto';
+$('th').onchange=()=>{const t=$('th').value,r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t;try{localStorage.setItem('theme',t)}catch{}};
 let pw=0;new ResizeObserver(()=>{const w=$('plot').clientWidth;if(D&&w&&w!==pw){pw=w;chart(model(D))}}).observe($('plot'));
 let ev=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('ins').hidden=false});
 $('ins').onclick=async()=>{await ev?.prompt();$('ins').hidden=true};
