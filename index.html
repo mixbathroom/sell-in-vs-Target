@@ -44,10 +44,11 @@ h1.t{margin:0}h1.t .ex{font-size:12px;font-weight:600;opacity:.65;margin-left:8p
 .br td:first-child{white-space:normal}.br .m{width:34%}.br .m i{display:block;height:10px;background:var(--a);border-radius:3px}
 summary{cursor:pointer;padding:10px 0;font-weight:500}
 @media(max-width:600px){.br .m{display:none}th,td{padding:8px 6px;font-size:14px}}
+@media(max-width:480px){.card{padding:10px}.pn{gap:6px}.p{padding:10px 7px}.kv2{gap:0 4px}.kv2.g,.p .kv2.d{flex-wrap:nowrap;align-items:center;font-size:11.5px}.kv2.g span,.kv2.d span{width:auto}.kv2.g b,.p .kv2.d b{font-size:13px}.p .kv2 .pill{padding:1px 5px}}
 #setup{max-width:520px;margin:24px auto}#setup label{display:block;margin-top:14px;font-size:14px}#setup input{font:inherit;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}#setup button{margin-top:16px;width:100%}[hidden]{display:none!important}
 main{padding-top:calc(24px + env(safe-area-inset-top))}
 </style><script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script></head><body><main>
-<header style="position:relative"><span class="ver mut">v1.3</span><select id="th" aria-label="ธีม"><option value="auto">อัตโนมัติ</option><option value="light">สว่าง</option><option value="dark">มืด</option></select><h1 class="t">ยอด Sell-in<span class="ex">Ex VAT</span></h1><div class="sub">เทียบเป้า และปีที่แล้ว</div><div id="src" class="src mut"></div><div id="warn"></div></header>
+<header style="position:relative"><span class="ver mut">v1.4</span><select id="th" aria-label="ธีม"><option value="auto">อัตโนมัติ</option><option value="light">สว่าง</option><option value="dark">มืด</option></select><h1 class="t">ยอด Sell-in<span class="ex">Ex VAT</span></h1><div class="sub">เทียบเป้า และปีที่แล้ว</div><div id="src" class="src mut"></div><div id="warn"></div></header>
 <form id="setup" hidden><p>เชื่อมต่อครั้งแรก: วางลิงก์และรหัสจากสคริปต์ของคุณ</p><label>ลิงก์สคริปต์ (ลงท้ายด้วย /exec)<input id="su" type="url" required autocomplete="off"></label><label>รหัสลับ<input id="sk" type="password" required autocomplete="off"></label><button>เชื่อมต่อ</button><p id="se" role="alert" class="bad"></p></form>
 <div id="app" hidden>
 <div class="hero" id="hero"></div>
