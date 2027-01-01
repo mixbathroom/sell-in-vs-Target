@@ -45,94 +45,199 @@ h1.t{margin:0}h1.t .ex{font-size:12px;font-weight:600;opacity:.65;margin-left:8p
 summary{cursor:pointer;padding:10px 0;font-weight:500}
 @media(max-width:600px){.br .m{display:none}th,td{padding:8px 6px;font-size:14px}}
 @media(max-width:480px){.card{padding:10px}.pn{gap:6px}.p{padding:10px 7px}.kv2{gap:0 4px}.kv2.g,.p .kv2.d{flex-wrap:nowrap;align-items:center;font-size:11.5px}.kv2.g span,.kv2.d span{width:auto}.kv2.g b,.p .kv2.d b{font-size:13px}.p .kv2 .pill{padding:1px 5px}}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0;min-width:64px}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--a);color:light-dark(#fff,#0e1116);font-weight:600}#per{flex:1;max-width:240px}.hero{margin-top:12px}.pn.one{grid-template-columns:1fr}.sep{border-top:1px solid light-dark(#cfd6df,#343e4b);margin:0 0 8px}
 #setup{max-width:520px;margin:24px auto}#setup label{display:block;margin-top:14px;font-size:14px}#setup input{font:inherit;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}#setup button{margin-top:16px;width:100%}[hidden]{display:none!important}
 main{padding-top:calc(24px + env(safe-area-inset-top))}
 </style><script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script></head><body><main>
-<header style="position:relative"><span class="ver mut">v1.4</span><select id="th" aria-label="ธีม"><option value="auto">อัตโนมัติ</option><option value="light">สว่าง</option><option value="dark">มืด</option></select><h1 class="t">ยอด Sell-in<span class="ex">Ex VAT</span></h1><div class="sub">เทียบเป้า และปีที่แล้ว</div><div id="src" class="src mut"></div><div id="warn"></div></header>
+<header style="position:relative"><span class="ver mut">v1.23</span><select id="th" aria-label="ธีม"><option value="auto">อัตโนมัติ</option><option value="light">สว่าง</option><option value="dark">มืด</option></select><h1 class="t">ยอด Sell-in<span class="ex">Ex VAT</span></h1><div class="sub">เทียบเป้า และปีที่แล้ว</div><div id="src" class="src mut"></div><div id="warn"></div></header>
 <form id="setup" hidden><p>เชื่อมต่อครั้งแรก: วางลิงก์และรหัสจากสคริปต์ของคุณ</p><label>ลิงก์สคริปต์ (ลงท้ายด้วย /exec)<input id="su" type="url" required autocomplete="off"></label><label>รหัสลับ<input id="sk" type="password" required autocomplete="off"></label><button>เชื่อมต่อ</button><p id="se" role="alert" class="bad"></p></form>
 <div id="app" hidden>
+<div class="pick"><div class="seg" id="seg" role="group" aria-label="ดูแบบ"><button type="button" data-m="d">วัน</button><button type="button" data-m="m">เดือน</button><button type="button" data-m="y">ปี</button></div><select id="per" aria-label="เลือกช่วงเวลา"></select></div>
 <div class="hero" id="hero"></div>
-<section><h2>แต่ละห้าง</h2><div class="leg"><span><i class="t" style="background:var(--a)"></i>ยอดปี 2026</span><span><i class="t" style="background:none;border-top:2px dashed var(--mut)"></i>เป้า</span><span>M = ล้านบาท (ไม่รวม VAT)</span></div><div class="two" id="cards"></div></section>
-<section><div class="top"><h2>รายเดือนปี 2026</h2><label><span class="mut">ห้าง </span><select id="c1"></select></label></div>
-<div class="leg"><span><i style="background:var(--a)"></i>ยอดปี 2026</span><span><i style="background:var(--ly)"></i>ยอดปี 2025</span><span><i class="t"></i>เป้าปี 2026</span><span>% เติบโตจากปี 2025</span><span>หน่วย: ล้านบาท (ไม่รวม VAT)</span></div>
+<section><h2>แต่ละห้าง</h2><div class="leg" id="lg0"></div><div class="two" id="cards"></div></section>
+<section><div class="top"><h2 id="ch1">รายเดือน</h2><label><span class="mut">ห้าง </span><select id="c1"></select></label></div>
+<div class="leg" id="lg1"></div>
 <div id="plot"></div><details><summary>ดูเป็นตาราง</summary><div class="scroll" id="mt"></div></details></section>
-<section><div class="top"><h2 id="bh">รายสาขา</h2><label><span class="mut">ห้าง </span><select id="c2"></select></label></div><p class="mut">ไฟล์เป้ามีเฉพาะระดับห้าง ตารางนี้จึงแสดงยอดเดือนล่าสุดอย่างเดียว</p><div id="bt"></div></section>
-<section id="foot"><div class="bar"><button id="re" type="button">ดึงข้อมูลล่าสุด</button><button id="xl" type="button">Export Excel</button><button id="cfg" type="button">ตั้งค่าใหม่</button><span id="st" role="status" class="mut"></span></div><div id="tips"></div></section>
+<section><div class="top"><h2 id="bh">รายสาขา</h2><label><span class="mut">ห้าง </span><select id="c2"></select></label></div><p class="mut" id="bnote"></p><div id="bt"></div></section>
+<section id="foot"><div class="bar"><button id="re" type="button">ดึงข้อมูลล่าสุด</button><button id="xl" type="button">Export Excel ปี 2026</button><button id="cfg" type="button">ตั้งค่าใหม่</button><span id="st" role="status" class="mut"></span></div><div id="tips"></div></section>
 </div>
 <div class="bar"><button id="ins" type="button" hidden>ติดตั้งแอป</button></div>
 </main>
 <script>
 {
-const VER='v1.0'; let HIST=null, CH=[], XT='';
+const VER='v1.23'; let HIST=null, CH=[], XT='';
 const MO='ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' ');
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const sum=a=>a.reduce((x,y)=>x+(y||0),0), n0=x=>Math.round(x).toLocaleString('en-US'), mil=x=>(x/1e6).toFixed(2), pc=x=>(x*100).toFixed(1).replace(/^-0\.0$/,"0.0").replace("-","−")+'%';
 const sg=x=>(x>0?'+':x<0?'−':'')+n0(Math.abs(x)), sp=x=>(x>=0?'▲ +':'▼ −')+Math.abs(x*100).toFixed(1)+'%', cl=x=>x>=0?'good':'bad';
-let D=null;
+let H={v:1,m:{},seen:{}}, meta={other:0,bad:false};
+function clone0(o){return {...JSON.parse(JSON.stringify(o)),seen:{}}}
 
 // ---- model
 const parseStamp=s=>{const m=/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+):(\d+)\s*([AP]M)/i.exec(s||'');return m?new Date(+m[3],m[1]-1,+m[2],+m[4]%12+(/p/i.test(m[7])?12:0),+m[5]):null};
-function model(d){
-  const ms=Object.keys(d.months).map(Number).sort((a,b)=>a-b), M=ms[ms.length-1], ok=d.year===2026;
-  const act={},by={};
-  for(const [k] of CH){act[k]=ok?HIST.act[k].slice():[];act[k].length=12;}
-  for(const m of ms){for(const [k] of CH)act[k][m-1]=0;for(const r of d.months[m])if(act[r[0]])act[r[0]][m-1]+=r[2];}
-  const S=(o,a,b)=>k=>k==='all'?sum(CH.map(c=>sum(o[c[0]].slice(a,b)))):sum(o[k].slice(a,b));
-  const row=(a,b)=>k=>({act:S(act,a,b)(k),tg:S(HIST.target,a,b)(k),ly:S(HIST.ly,a,b)(k)});
-  return {M,ok,act,mon:row(M-1,M),ytd:row(0,M),branches:d.months[M],stamp:parseStamp(d.stamp)};
+// ---- shared by dashboard, app and Apps Script: read a sell-in sheet into daily snapshots
+function snap(R,CH){
+  const hi=R.findIndex(r=>r&&r.includes('CUSTSAP'));if(hi<0)throw Error('ไม่พบหัวตาราง CUSTSAP ในไฟล์');
+  const c=n=>{const i=R[hi].indexOf(n);if(i<0)throw Error('ไม่พบคอลัมน์ '+n);return i},cu=c('CUSTSAP'),nm=c('CUSTOMER NAME'),br=c('BRANCH'),yy=c('YEAR'),mm=c('MONTH'),am=c('Total Amount');
+  const head=[];for(const r of R.slice(0,hi))for(const x of r||[])if(typeof x==='string')head.push(x);
+  const stamp=head.find(x=>x.includes('วันเวลาที่ดึงข้อมูล'))||'';
+  const dates=s=>[...String(s).matchAll(/(\d{1,2})\/(\d{1,2})\/(\d{4})/g)].map(m=>({y:+m[3],m:+m[1],d:+m[2]}));
+  const end=dates(head.find(x=>x.includes('ช่วงวันที่'))||'').pop()||dates(stamp)[0];
+  if(!end)throw Error('ไม่พบช่วงวันที่ในไฟล์');
+  const t=/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+):(\d+)\s*([AP])M/i.exec(stamp);
+  const ts=t?Date.UTC(+t[3],t[1]-1,+t[2],t[4]%12+(/p/i.test(t[7])?12:0),+t[5],+t[6]):0;
+  const num=v=>typeof v==='number'?v:Number(String(v==null?0:v).replace(/,/g,''));
+  const ym=(y,m)=>y+'-'+String(m).padStart(2,'0');
+  let total=null,all=0,other=0;const G={};
+  for(const r of R.slice(hi+1)){if(!r)continue;const id=String(r[cu]==null?'':r[cu]).trim();if(!id||id==='CUSTSAP')continue;const v=num(r[am]);
+    if(id==='Total'){if(r[am]!=null&&r[am]!=='')total=(total||0)+v;continue}
+    if(!Number.isFinite(v))throw Error('พบยอดที่ไม่ใช่ตัวเลข');all+=v;
+    const k=CH.find(x=>String(r[nm]).includes(x[2]));if(!k){other+=v;continue}
+    const g=G[ym(+r[yy],+r[mm])]||(G[ym(+r[yy],+r[mm])]=new Map()),q=k[0]+'|'+r[br];g.set(q,(g.get(q)||0)+v)}
+  const endYm=ym(end.y,end.m);if(!G[endYm])G[endYm]=new Map();
+  const parts=Object.keys(G).sort().map(key=>{const p=key.split('-').map(Number);
+    return {ym:key,day:key===endYm?end.d:new Date(Date.UTC(p[0],p[1],0)).getUTCDate(),rows:[...G[key]].map(e=>{const i=e[0].indexOf('|');return [e[0].slice(0,i),e[0].slice(i+1),e[1]]})}});
+  return {parts,stamp,ts,other,total,bad:total!=null&&Math.abs(total-all)>1};
 }
-const series=(o,k)=>k==='all'?MO.map((_,i)=>CH.some(c=>o[c[0]][i]!=null)?sum(CH.map(c=>o[c[0]][i])):null):o[k];
+// keep one snapshot per day (latest pull wins; an empty file never erases a day that has sales)
+function addSnap(H,s,file){
+  for(const p of s.parts){
+    const M=H.m[p.ym]||(H.m[p.ym]={b:[],d:{}}),old=M.d[p.day];
+    if(old&&(old.ts>s.ts||(!p.rows.length&&old.a.some(v=>v))))continue;
+    const at=new Map(M.b.map((b,i)=>[b[0]+'|'+b[1],i])),a=M.b.map(()=>0);
+    for(const r of p.rows){let i=at.get(r[0]+'|'+r[1]);if(i===undefined){i=M.b.push([r[0],r[1]])-1;at.set(r[0]+'|'+r[1],i);a.push(0)}a[i]+=Math.round(r[2]*100)/100}
+    M.d[p.day]={ts:s.ts,t:s.stamp,f:file,a};
+  }
+  return H;
+}
+// ---- history: every daily snapshot kept, by month
+const clone=o=>JSON.parse(JSON.stringify(o));
+function merge(H,o){if(o&&o.m)for(const ym in o.m){const S=o.m[ym];for(const d in S.d){const x=S.d[d];addSnap(H,{ts:x.ts,stamp:x.t,parts:[{ym,day:+d,rows:S.b.map((b,i)=>[b[0],b[1],x.a[i]||0])}]},x.f)}}return H}
+const yms=()=>Object.keys(H.m).sort(), daysOf=ym=>Object.keys(H.m[ym].d).map(Number).sort((a,b)=>a-b);
+const monthDays=ym=>{const p=ym.split('-').map(Number);return new Date(p[0],p[1],0).getDate()};
+const key=(y,m)=>y+'-'+String(m).padStart(2,'0');
+const rowsAt=(ym,day)=>{const M=H.m[ym],x=M&&M.d[day];return x?M.b.map((b,i)=>[b[0],b[1],x.a[i]||0]):[]};
+// sales between the previous saved day of the same month and this one
+function dayRows(ym,day){const ds=daysOf(ym),i=ds.indexOf(day),prev=i>0?ds[i-1]:0,old=prev?rowsAt(ym,prev):[];
+  return {from:prev+1,rows:rowsAt(ym,day).map((r,j)=>[r[0],r[1],Math.round((r[2]-(old[j]?old[j][2]:0))*100)/100])};}
+// actual per chain and month for one year: file history wins over the totals taken from the target workbook
+function acts(y){const o={};
+  for(const [k] of CH){o[k]=Array(12).fill(null);const h=y===2025?HIST.ly[k]:y===2026?HIST.act[k]:null;if(h)for(let i=0;i<12;i++)if(!(y===2026&&i===11))o[k][i]=h[i]==null?null:h[i];}
+  for(const ym of yms()){const p=ym.split('-').map(Number);if(p[0]!==y)continue;const rows=rowsAt(ym,daysOf(ym).pop());
+    for(const [k] of CH)o[k][p[1]-1]=0;for(const r of rows)if(o[r[0]])o[r[0]][p[1]-1]+=r[2];}
+  return o;}
+const lastMonth=o=>{let n=0;for(const [k] of CH)o[k].forEach((v,i)=>{if(v!=null)n=Math.max(n,i+1)});return n};
+const years=()=>[...new Set([2025,2026,...yms().map(k=>+k.slice(0,4))])].sort((a,b)=>b-a);
+
+// ---- which period is on screen
+const sel={mode:'m',v:{d:null,m:null,y:null}};
+const dmy=v=>{const [y,m,d]=v.split('-').map(Number);return `${d} ${MO[m-1]} ${y}`};
+function choices(mode){
+  if(mode==='y')return years().map(y=>[String(y),`ปี ${y}`]);
+  if(mode==='d')return yms().reverse().flatMap(ym=>daysOf(ym).reverse().map(d=>{const v=ym+'-'+String(d).padStart(2,'0');return [v,dmy(v)]}));
+  return years().flatMap(y=>{const o=acts(y),r=[];for(let m=lastMonth(o);m>=1;m--)if(CH.some(c=>o[c[0]][m-1]!=null))r.push([key(y,m),`${MO[m-1]} ${y}`]);return r});
+}
+// opens on the newest day that already has sales, so a new month does not start as a page of zeros
+function opening(mode){for(const ym of yms().reverse())for(const d of daysOf(ym).reverse())if(H.m[ym].d[d].a.some(x=>x))return mode==='y'?ym.slice(0,4):mode==='m'?ym:ym+'-'+String(d).padStart(2,'0');return null}
+function model(){
+  const mode=sel.mode,list=choices(mode),has_=v=>list.some(x=>x[0]===v),def=has_(opening(mode))?opening(mode):list[0][0],v=has_(sel.v[mode])?sel.v[mode]:def;
+  const y=+v.slice(0,4),act=acts(y),prev=y>2025?acts(y-1):null,T=y===2026?HIST.target:null;
+  const M=mode==='y'?lastMonth(act):+v.slice(5,7), ym=key(y,M), has=!!H.m[ym];
+  const day=mode==='d'?+v.slice(8,10):has?daysOf(ym).pop():null;
+  const S=(o,a,b)=>k=>k==='all'?sum(CH.map(c=>sum(o[c[0]].slice(a,b)))):sum(o[k].slice(a,b));
+  const opt=(o,a,b,k)=>o&&CH.some(c=>o[c[0]].slice(a,b).some(x=>x!=null))?S(o,a,b)(k):null;
+  const row=(a,b)=>k=>({act:S(act,a,b)(k),tg:T?S(T,a,b)(k):null,ly:opt(prev,a,b,k)});
+  const latest=yms().pop(), m={mode,v,list,def,note:sel.v[mode]==null&&v===def&&def!==list[0][0]?`${list[0][1]} ยังไม่มียอดขาย จึงเปิด ${list.find(x=>x[0]===v)[1]} ให้ก่อน เลือกช่วงอื่นได้จากช่องด้านบน`:'',y,M,ym,day,has,act,T,prev,latest,mon:row(M-1,M),ytd:row(0,M)};
+  if(mode==='d'){const dr=dayRows(ym,day),snapAct=rowsAt(ym,day);
+    // month to date as it stood on the chosen day
+    for(const [k] of CH){act[k][M-1]=sum(snapAct.filter(r=>r[0]===k).map(r=>r[2]));for(let i=M;i<12;i++)act[k][i]=null;}
+    m.from=dr.from;m.dayRows=dr.rows;m.dayVal=k=>sum(dr.rows.filter(r=>k==='all'||r[0]===k).map(r=>r[2]));}
+  return m;
+}
+const series=(o,k)=>o?(k==='all'?MO.map((_,i)=>CH.some(c=>o[c[0]][i]!=null)?sum(CH.map(c=>o[c[0]][i])):null):o[k]):null;
 
 // ---- draw
-function blk(r){const mx=Math.max(r.act,r.tg,r.ly)*1.04;
-  return `<div class="trk"><s style="left:${r.ly/mx*100}%"></s><i style="width:${Math.max(0,r.act/mx*100)}%"></i><s style="left:${r.ly/mx*100}%"></s><u style="left:${r.tg/mx*100}%"></u></div>`;}
 const sm=x=>(x>0?'+':x<0?'−':'')+mil(Math.abs(x))+'M';
-const cmp=(v,d,p)=>`<td><b>${mil(v)}M</b><small class="${cl(d)}">${sm(d)}${p?`<i> · </i><span>${p}</span>`:''}</small></td>`;
 const gr=x=>sp(x).slice(2);
-function mini(A,T,M){const h=96,mx=Math.max(...A.slice(0,M).map(x=>x||0),...T),Y=v=>h-4-(h-12)*Math.max(0,v)/mx,X=i=>8+i*31.2,a=A.slice(0,M),pt=q=>q.map((v,i)=>X(i)+','+Y(v||0)).join(' ');
-  return `<svg viewBox="0 0 360 ${h}" role="img" aria-label="เส้นยอดรายเดือนปี 2026 เทียบเส้นประเป้า">${M>1?`<polygon points="8,${h} ${pt(a)} ${X(M-1)},${h}" fill="var(--a)" opacity=".16"/>`:''}<polyline points="${pt(T)}" fill="none" stroke="var(--mut)" stroke-width="1.8" stroke-dasharray="5 4"/><polyline points="${pt(a)}" fill="none" stroke="var(--a)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(M-1)}" cy="${Y(a[M-1])}" r="5" fill="var(--a)" stroke="var(--bg)" stroke-width="2"/></svg><div class="kl mut"><small>ม.ค.</small><small>ธ.ค.</small></div>`;}
-// Time gone = calendar days up to the data date / days in the month (100% once the month is over)
-const gone=(st,y,M)=>{if(!st)return null;const days=new Date(y,M,0).getDate(),d=(st.getFullYear()-y)*12+st.getMonth()+1-M;return d>0?1:d<0?null:st.getDate()/days};
-const tg=(r,g)=>{if(g==null)return '';const x=r.act/r.tg-g,p=Math.abs(x*100).toFixed(1);return `<div class="tg"><span class="mut">Time gone ${pc(g)}</span><b class="pill ${cl(x)}">${p==='0.0'?'เท่ากับเวลา':(x>0?'เร็วกว่าเวลา +':'ช้ากว่าเวลา −')+p+' จุด'}</b></div>`};
+const am=x=>(x<0?'−':'')+mil(Math.abs(x))+'M';
+function mini(A,T,M,y){const h=96,mx=Math.max(1,...A.slice(0,M).map(x=>x||0),...(T||[])),Y=v=>h-4-(h-12)*Math.max(0,v)/mx,X=i=>8+i*31.2,a=A.slice(0,M),pt=q=>q.map((v,i)=>X(i)+','+Y(v||0)).join(' ');
+  return `<svg viewBox="0 0 360 ${h}" role="img" aria-label="เส้นยอดรายเดือนปี ${y}${T?' เทียบเส้นประเป้า':''}">${M>1?`<polygon points="8,${h} ${pt(a)} ${X(M-1)},${h}" fill="var(--a)" opacity=".16"/>`:''}${T?`<polyline points="${pt(T)}" fill="none" stroke="var(--mut)" stroke-width="1.8" stroke-dasharray="5 4"/>`:''}<polyline points="${pt(a)}" fill="none" stroke="var(--a)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(M-1)}" cy="${Y(a[M-1]||0)}" r="5" fill="var(--a)" stroke="var(--bg)" stroke-width="2"/></svg><div class="kl mut"><small>ม.ค.</small><small>ธ.ค.</small></div>`;}
+// Time gone = days up to the data date / days in the month
+const tg=(r,g)=>{if(g==null||!r.tg)return '';const x=r.act/r.tg-g,p=Math.abs(x*100).toFixed(1);return `<div class="tg"><span class="mut">Time gone ${pc(g)}</span><b class="pill ${cl(x)}">${p==='0.0'?'เท่ากับเวลา':(x>0?'เร็วกว่าเวลา +':'ช้ากว่าเวลา −')+p+' จุด'}</b></div>`};
+function box(r,l,y){
+  const kv=(t,v)=>`<div class="kv2${t.startsWith('Growth')?' g':''}"><span class="mut">${t}</span>${v}</div>`;
+  const d=r.ly==null?0:r.act-r.ly;
+  const ly=r.ly==null?'':kv(`ปี ${y-1}`,`<b>${am(r.ly)}</b>`)+kv('Growth Baht',`<b class="${cl(d)}">${sm(d)}</b>`)+kv('Growth %',r.ly?`<b class="${cl(d)}">${gr(r.act/r.ly-1)}</b>`:'<b>–</b>');
+  if(!r.tg)return `<div class="p"><small class="mut">${l}</small><div class="hp">${am(r.act)}</div>${r.ly==null?'':'<div class="sep"></div>'+ly}</div>`;
+  const k2=cl(r.act-r.tg);
+  return `<div class="p"><small class="mut">${l}</small><div class="hp ${k2}">${pc(r.act/r.tg)}</div><div class="bar2"><i class="${k2}" style="width:${Math.max(0,Math.min(100,r.act/r.tg*100))}%"></i></div>${kv('เป้า',`<b>${mil(r.tg)}M</b>`)}${kv(`ปี ${y}`,`<b>${am(r.act)}</b>`)}<div class="kv2 d"><span class="mut">Growth Baht</span><b class="pill ${k2}">${sm(r.act-r.tg)}</b></div>${ly}</div>`;
+}
 function draw(){
-  const m=model(D), a=m.mon('all'), y=m.ytd('all'), mn=MO[m.M-1], rng=m.M>1?`ม.ค.–${mn}`:mn;
-  const last=m.stamp, days=new Date(D.year,m.M,0).getDate();
-  $('src').textContent=`ข้อมูล ${last?last.getDate()+' '+MO[last.getMonth()]+' '+last.getFullYear()+' · '+String(last.getHours()).padStart(2,'0')+':'+String(last.getMinutes()).padStart(2,'0')+' น.':'ไม่ทราบเวลา'}`;
-  const w=[],tips=[];
-  if(!m.ok)w.push(`ไฟล์ล่าสุดเป็นข้อมูลปี ${D.year} แต่เป้าในหน้านี้มีเฉพาะปี 2026 จึงยังเทียบเป้าและปีที่แล้วไม่ได้ กรุณาส่งไฟล์เป้าปี ${D.year}`);
-  if(D.other)w.push(`มียอด ${n0(D.other)} บาทของลูกค้านอก 4 ห้างในไฟล์ ซึ่งไม่ได้นำมารวม`);
-  if(D.bad)w.push('ผลรวมรายการไม่ตรงกับบรรทัด Total ในไฟล์ กรุณาตรวจไฟล์ต้นทางก่อนใช้ตัวเลข');
-  if(m.ok&&last&&last.getFullYear()===D.year&&last.getMonth()===m.M-1){if(last.getDate()<days)tips.push(`เดือน ${mn} ผ่านไป ${last.getDate()} จาก ${days} วัน แต่เป้าและยอดปีที่แล้วเป็นยอดเต็มเดือน`);else tips.push(`ยอดวันที่ ${days} ${mn} ยังอาจเพิ่มได้ เพราะไฟล์ดึงก่อนสิ้นวัน`);}
+  const m=model(),{mode,y,M,day}=m,mn=MO[M-1],rng=M>1?`ม.ค.–${mn}`:mn;
+  const L=H.m[m.latest].d[daysOf(m.latest).pop()],st=parseStamp(L.t);
+  $('src').textContent=`ข้อมูล ${st?st.getDate()+' '+MO[st.getMonth()]+' '+st.getFullYear()+' · '+String(st.getHours()).padStart(2,'0')+':'+String(st.getMinutes()).padStart(2,'0')+' น.':'ไม่ทราบเวลา'}`;
+  for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.m===mode);
+  $('per').innerHTML=m.list.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');$('per').value=m.v;
+  const days=monthDays(m.ym), current=m.ym===m.latest;
+  const gone=!m.T?null:mode==='d'?day/days:mode==='m'&&current?day/days:null;
+  const dl_=mode==='d'?(m.from<day?`ยอด ${m.from}–${day} ${mn}`:`ยอดวันที่ ${day} ${mn}`):'';
+  const boxes=k=>mode==='d'?[{r:{act:m.dayVal(k),tg:null,ly:null},l:dl_},{r:m.mon(k),l:`สะสมเดือนถึง ${day} ${mn}`}]
+    :mode==='y'?[{r:m.ytd(k),l:M===12?`ทั้งปี ${y}`:`สะสม ${rng} ${y}`}]
+    :[{r:m.mon(k),l:`เดือน ${mn}`},{r:m.ytd(k),l:`สะสม ${rng}`}];
+  const card=(k,n)=>{const b=boxes(k);return `<div class="card${k==='all'?' sumc':''}"><div class="ch"><h3>${n}</h3>${tg(m.mon(k),gone)}</div><div class="pn${b.length<2?' one':''}">${b.map(x=>box(x.r,x.l,y)).join('')}</div><div class="ch2">${mini(series(m.act,k),series(m.T,k),M,y)}</div></div>`};
+  $('cards').innerHTML=CH.map(c=>card(c[0],c[1])).join('');
+  $('hero').innerHTML=card('all',`รวม 4 ห้าง ${y}`);
+  const w=m.note?[m.note]:[],tips=[];
+  if(meta.other)w.push(`มียอด ${n0(meta.other)} บาทของลูกค้านอก 4 ห้างในไฟล์ล่าสุด ซึ่งไม่ได้นำมารวม`);
+  if(meta.bad)w.push('ผลรวมรายการไม่ตรงกับบรรทัด Total ในไฟล์ล่าสุด กรุณาตรวจไฟล์ต้นทางก่อนใช้ตัวเลข');
+  if(!m.T&&y>2026)w.push(`ยังไม่มีเป้าปี ${y} จึงแสดงยอดจริงเทียบปี ${y-1} ส่งไฟล์เป้าปี ${y} มาเพื่อเพิ่ม`);
+  if(current&&mode!=='d'){if(day<days)tips.push(`เดือน ${mn} มีข้อมูลถึงวันที่ ${day} จาก ${days} วัน ส่วนเป้าและยอดปีก่อนเป็นยอดเต็มเดือน`);else tips.push(`ยอดวันที่ ${days} ${mn} ยังอาจเพิ่มได้ ถ้าไฟล์ดึงก่อนสิ้นวัน`);}
+  if(mode==='d'){if(m.from<day)tips.push(`ไม่มีไฟล์ของวันก่อนหน้า ยอดช่องแรกจึงรวมวันที่ ${m.from}–${day} ${mn}`);tips.push('ยอดรายวัน = ยอดสะสมของวันนั้น ลบยอดสะสมของวันก่อนหน้า (ติดลบได้ถ้ามีการคืนของหรือแก้บิล) เก็บได้ตั้งแต่เริ่มบันทึก');}
   const notes=a=>a.map(t=>`<div class="note">${esc(t)}</div>`).join('');
   $('warn').innerHTML=notes(w);$('tips').innerHTML=notes(tips);
-  const card=(k,n)=>{const a=m.mon(k),y=m.ytd(k);
-    return `<div class="card${k==='all'?' sumc':''}"><div class="ch"><h3>${n}</h3>${m.ok?tg(a,gone(m.stamp,D.year,m.M)):''}</div>`+(m.ok?`<div class="pn">${[[a,`เดือน ${mn}`],[y,`สะสม ${rng}`]].map(([r,l])=>{const k2=cl(r.act-r.tg),d=r.act-r.ly,kv=(t,v)=>`<div class="kv2${t.startsWith('Growth')?' g':''}"><span class="mut">${t}</span>${v}</div>`;
-      return `<div class="p"><small class="mut">${l}</small><div class="hp ${k2}">${pc(r.act/r.tg)}</div><div class="bar2"><i class="${k2}" style="width:${Math.max(0,Math.min(100,r.act/r.tg*100))}%"></i></div>${kv('เป้า',`<b>${mil(r.tg)}M</b>`)}${kv('ปี 2026',`<b>${mil(r.act)}M</b>`)}<div class="kv2 d"><span class="mut">Growth Baht</span><b class="pill ${k2}">${sm(r.act-r.tg)}</b></div>${kv('ปี 2025',`<b>${mil(r.ly)}M</b>`)}${kv('Growth Baht',`<b class="${cl(d)}">${sm(d)}</b>`)}${kv('Growth %',`<b class="${cl(d)}">${gr(r.act/r.ly-1)}</b>`)}</div>`}).join('')}</div><div class="ch2">${mini(series(m.act,k),series(HIST.target,k),m.M)}</div>`:`<small class="mut">เดือน ${mn}</small><div class="bn">${mil(a.act)}M</div>`)+'</div>'};
-  $('cards').innerHTML=CH.map(c=>card(c[0],c[1])).join('');
-  $('hero').innerHTML=card('all',`รวม 4 ห้าง ${D.year}`);
-  $('bh').textContent=`รายสาขา เดือน ${mn} ${D.year}`;
+  $('ch1').textContent=`รายเดือนปี ${y}`;
+  $('lg1').innerHTML=`<span><i style="background:var(--a)"></i>ยอดปี ${y}</span>${m.prev?`<span><i style="background:var(--ly)"></i>ยอดปี ${y-1}</span>`:''}${m.T?`<span><i class="t"></i>เป้าปี ${y}</span>`:''}${m.prev?`<span>% เติบโตจากปี ${y-1}</span>`:''}<span>หน่วย: ล้านบาท (ไม่รวม VAT)</span>`;
+  $('lg0').innerHTML=`<span><i class="t" style="background:var(--a)"></i>ยอดปี ${y}</span>${m.T?'<span><i class="t" style="background:none;border-top:2px dashed var(--mut)"></i>เป้า</span>':''}<span>M = ล้านบาท (ไม่รวม VAT)</span>`;
   chart(m);branch(m);
 }
 function chart(m){
-  const k=$('c1').value||'all',A=series(m.act,k),T=series(HIST.target,k),L=series(HIST.ly,k),p=$('plot');
-  if(!m.ok){p.textContent='แสดงได้เมื่อมีเป้าของปีเดียวกับไฟล์';$('mt').innerHTML='';return}
-  const W=p.clientWidth,wide=W>=690,h=wide?320:350,l=42,b=26,t=wide?28:64,mx=Math.max(...A.map(x=>x||0),...T,...L)*1.05,Y=v=>t+(h-t-b)*(1-v/mx),bw=(W-l)/12,g=Math.max(5,Math.min(22,bw*.36));
+  const k=$('c1').value||'all',A=series(m.act,k),T=series(m.T,k),L=series(m.prev,k),p=$('plot'),y=m.y;
+  const W=p.clientWidth,wide=W>=690,h=wide?320:350,l=42,b=26,t=wide?28:64,mx=Math.max(1,...A.map(x=>x||0),...(T||[]),...(L||[]).map(x=>x||0))*1.05,Y=v=>t+(h-t-b)*(1-v/mx),bw=(W-l)/12,g=Math.max(5,Math.min(22,bw*.36));
   const raw=mx/4,e=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(x=>x*e).find(x=>x>=raw);let s='';
   for(let v=0;v<=mx;v+=st)s+=`<line x1="${l}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${+(v/1e6).toFixed(2)}</text>`;
   const R=(x,v,c)=>v>0?`<rect x="${x}" y="${Y(v)}" width="${g}" height="${Y(0)-Y(v)}" rx="2" fill="${c}"/>`:'';
-  MO.forEach((q,i)=>{const x=l+bw*i+bw/2;s+=R(x-g-1,L[i],'var(--ly)')+R(x+1,A[i],'var(--a)')+`<line x1="${x-g-3}" x2="${x+g+3}" y1="${Y(T[i])}" y2="${Y(T[i])}" stroke="var(--ink)" stroke-width="3"/>`+(W>560||i%2===0?`<text x="${x}" y="${h-6}" text-anchor="middle">${q}</text>`:'')+(A[i]==null||!L[i]?'':(()=>{const z=A[i]/L[i]-1,yy=Math.min(Y(A[i]),Y(L[i]),Y(T[i]))-9,q=(z>=0?'+':'−')+Math.abs(z*100).toFixed(1)+'%';return `<text class="gr" x="${x}" y="${yy}" style="fill:var(--${cl(z)})" ${wide?'text-anchor="middle"':`transform="rotate(-90 ${x} ${yy})" dy="4"`}>${q}</text>`})())+`<rect data-i="${i}" x="${l+bw*i}" y="0" width="${bw}" height="${h}" fill="transparent"/>`});
-  p.innerHTML=`<svg height="${h}" viewBox="0 0 ${W} ${h}" role="img" aria-label="ยอดรายเดือนปี 2026 เทียบเป้าและปี 2025 มีตารางด้านล่าง">${s}</svg><div id="tip" hidden></div>`;
-  const tip=$('tip');
+  MO.forEach((q,i)=>{const x=l+bw*i+bw/2,ly=L?L[i]:null,tv=T?T[i]:null;s+=R(x-g-1,ly,'var(--ly)')+R(L?x+1:x-g/2,A[i],'var(--a)')+(T?`<line x1="${x-g-3}" x2="${x+g+3}" y1="${Y(tv)}" y2="${Y(tv)}" stroke="var(--ink)" stroke-width="3"/>`:'')+(W>560||i%2===0?`<text x="${x}" y="${h-6}" text-anchor="middle">${q}</text>`:'')+(A[i]==null||!ly?'':(()=>{const z=A[i]/ly-1,yy=Math.min(Y(A[i]),Y(ly),T?Y(tv):1e9)-9,q=(z>=0?'+':'−')+Math.abs(z*100).toFixed(1)+'%';return `<text class="gr" x="${x}" y="${yy}" style="fill:var(--${cl(z)})" ${wide?'text-anchor="middle"':`transform="rotate(-90 ${x} ${yy})" dy="4"`}>${q}</text>`})())+`<rect data-i="${i}" x="${l+bw*i}" y="0" width="${bw}" height="${h}" fill="transparent"/>`});
+  p.innerHTML=`<svg height="${h}" viewBox="0 0 ${W} ${h}" role="img" aria-label="ยอดรายเดือนปี ${y} มีตารางด้านล่าง">${s}</svg><div id="tip" hidden></div>`;
+  const tip=$('tip'),pct=(a,b)=>b?pc(a/b):'–',grow=(a,b)=>b?sp(a/b-1):'–';
   p.onpointermove=p.onpointerdown=ev=>{const i=ev.target.dataset?.i;if(i==null){tip.hidden=true;return}
-    tip.innerHTML=`<b>${MO[i]}</b><br>ปี 2026: ${A[i]==null?'–':n0(A[i])}<br>เป้า: ${n0(T[i])}${A[i]==null?'':' ('+pc(A[i]/T[i])+')'}<br>ปี 2025: ${n0(L[i])}${A[i]==null?'':' ('+sp(A[i]/L[i]-1)+')'}`;tip.hidden=false;
+    tip.innerHTML=`<b>${MO[i]}</b><br>ปี ${y}: ${A[i]==null?'–':n0(A[i])}${T?`<br>เป้า: ${n0(T[i])}${A[i]==null?'':' ('+pct(A[i],T[i])+')'}`:''}${L&&L[i]!=null?`<br>ปี ${y-1}: ${n0(L[i])}${A[i]==null?'':' ('+grow(A[i],L[i])+')'}`:''}`;tip.hidden=false;
     tip.style.top='8px';tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,l+bw*i+bw/2-tip.offsetWidth/2))+'px'};
   p.onpointerleave=()=>tip.hidden=true;
   let ca=0,ct=0,cy=0;
-  $('mt').innerHTML='<table><thead><tr><th>เดือน</th><th>ยอด 2026</th><th>เป้า</th><th>% เป้า</th><th>ปี 2025</th><th>โต</th><th>สะสม 2026</th><th>สะสม % เป้า</th><th>สะสมโต</th></tr></thead><tbody>'+MO.map((q,i)=>{const v=A[i];if(v==null)return `<tr><td>${q}</td><td>–</td><td>${n0(T[i])}</td><td>–</td><td>${n0(L[i])}</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>`;ca+=v;ct+=T[i];cy+=L[i];return `<tr><td>${q}</td><td>${n0(v)}</td><td>${n0(T[i])}</td><td>${pc(v/T[i])}</td><td>${n0(L[i])}</td><td class="${cl(v-L[i])}">${sp(v/L[i]-1)}</td><td>${n0(ca)}</td><td>${pc(ca/ct)}</td><td class="${cl(ca-cy)}">${sp(ca/cy-1)}</td></tr>`}).join('')+'</tbody></table>';
+  const head=['เดือน',`ยอด ${y}`,...(T?['เป้า','% เป้า']:[]),...(L?[`ปี ${y-1}`,'โต']:[]),`สะสม ${y}`,...(T?['สะสม % เป้า']:[]),...(L?['สะสมโต']:[])];
+  $('mt').innerHTML='<table><thead><tr>'+head.map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody>'+MO.map((q,i)=>{const v=A[i],has=v!=null,ly=L?L[i]:null;if(has){ca+=v;ct+=T?T[i]:0;cy+=ly||0}
+    const td=(x,c)=>`<td${c?` class="${c}"`:''}>${x}</td>`;
+    return '<tr>'+td(q)+td(has?n0(v):'–')+(T?td(n0(T[i]))+td(has?pct(v,T[i]):'–'):'')+(L?td(ly==null?'–':n0(ly))+td(has&&ly?grow(v,ly):'–',has&&ly?cl(v-ly):''):'')+td(has?n0(ca):'–')+(T?td(has?pct(ca,ct):'–'):'')+(L?td(has&&cy?grow(ca,cy):'–',has&&cy?cl(ca-cy):''):'')+'</tr>'}).join('')+'</tbody></table>';
 }
 function branch(m){
-  const k=$('c2').value||'all',r=m.branches.filter(x=>k==='all'||x[0]===k).sort((a,b)=>b[2]-a[2]),mx=Math.max(1,...r.map(x=>x[2])),tot=sum(r.map(x=>x[2]));
-  $('bt').innerHTML='<table class="br"><thead><tr><th>สาขา</th><th class="m"></th><th>ยอด (บาท)</th><th>สัดส่วน</th></tr></thead><tbody>'+r.map(x=>`<tr><td>${esc(x[1])}</td><td class="m"><i style="width:${Math.max(0,x[2]/mx*100)}%"></i></td><td class="${x[2]<0?'bad':''}">${x[2]<0?'−':''}${n0(Math.abs(x[2]))}</td><td>${pc(x[2]/tot)}</td></tr>`).join('')+`<tr><td><b>รวม</b></td><td class="m"></td><td><b>${n0(tot)}</b></td><td>100.0%</td></tr></tbody></table>`;
+  const k=$('c2').value||'all',{mode,y,M,day}=m;let rows=[],note='ไฟล์เป้ามีเฉพาะระดับห้าง ตารางนี้จึงแสดงยอดอย่างเดียว',title;
+  if(mode==='d'){rows=m.dayRows;title=`รายสาขา ${m.from<day?m.from+'–':''}${day} ${MO[M-1]} ${y}`}
+  else if(mode==='m'){if(m.has)rows=rowsAt(m.ym,day);title=`รายสาขา เดือน ${MO[M-1]} ${y}`}
+  else{const g=new Map(),got=yms().filter(s=>+s.slice(0,4)===y);for(const s of got)for(const r of rowsAt(s,daysOf(s).pop())){const q=r[0]+'|'+r[1];g.set(q,(g.get(q)||0)+r[2])}
+    rows=[...g].map(([q,v])=>{const i=q.indexOf('|');return [q.slice(0,i),q.slice(i+1),v]});title=`รายสาขา ปี ${y}`;
+    if(got.length&&got.length<M)note+=` ข้อมูลรายสาขามีเฉพาะเดือน ${got.map(s=>MO[+s.slice(5)-1]).join(', ')}`;}
+  $('bh').textContent=title;
+  const r=rows.filter(x=>(k==='all'||x[0]===k)&&x[2]!==0).sort((a,b)=>b[2]-a[2]),mx=Math.max(1,...r.map(x=>x[2])),tot=sum(r.map(x=>x[2]));
+  const none=rows.length?'':(mode==='m'&&!m.has)||(mode==='y'&&y<2027)?'ช่วงนี้มีเฉพาะยอดรวมระดับห้าง ไม่มีข้อมูลรายสาขา':'ยังไม่มียอดขายในช่วงนี้';
+  $('bnote').textContent=r.length?note:none||'ยังไม่มียอดขายในช่วงนี้';
+  $('bt').innerHTML=r.length?'<table class="br"><thead><tr><th>สาขา</th><th class="m"></th><th>ยอด (บาท)</th><th>สัดส่วน</th></tr></thead><tbody>'+r.map(x=>`<tr><td>${esc(x[1])}</td><td class="m"><i style="width:${Math.max(0,x[2]/mx*100)}%"></i></td><td class="${x[2]<0?'bad':''}">${x[2]<0?'−':''}${n0(Math.abs(x[2]))}</td><td>${tot?pc(x[2]/tot):'–'}</td></tr>`).join('')+`<tr><td><b>รวม</b></td><td class="m"></td><td><b>${tot<0?'−':''}${n0(Math.abs(tot))}</b></td><td>${tot?'100.0%':'–'}</td></tr></tbody></table>`:'';
+}
+// Export Excel keeps the 2026 layout of the target workbook
+function exportModel(){const act=acts(2026),M=lastMonth(act),ym=key(2026,M),x=H.m[ym]&&H.m[ym].d[daysOf(ym).pop()];return {act,M,stamp:x?parseStamp(x.t):null,file:x?x.f:'Target Sales in Y.2026.xlsx'}}
+function wire(){
+  $('seg').onclick=e=>{const b=e.target.closest('button');if(b){sel.mode=b.dataset.m;draw()}};
+  $('per').onchange=()=>{const v=$('per').value;sel.v[sel.mode]=v===model().def?null:v;draw()};
+  $('c1').onchange=()=>chart(model());$('c2').onchange=()=>branch(model());
 }
 
 // ---- Export Excel (layout of Target Sales in Y.2026.xlsx)
@@ -161,7 +266,7 @@ async function exportXl(){
   const b=$('xl');b.disabled=true;$('st').textContent='กำลังสร้างไฟล์ Excel…';
   try{
     if(!window.ExcelJS)await script('exceljs.min.js','โหลดตัวสร้าง Excel ไม่ได้');
-    const m=model(D),wb=new ExcelJS.Workbook();
+    const m=exportModel(),wb=new ExcelJS.Workbook();
     await wb.xlsx.load(Uint8Array.from(atob(XT),c=>c.charCodeAt(0)).buffer);
     const ws=wb.worksheets[0];ws.getRow(1).height=15;fill(ws,m);
     // percentages to 1 decimal, light grey Total column (styles are shared between cells, so assign copies)
@@ -169,7 +274,7 @@ async function exportXl(){
     for(const top of [21,37,45])for(let r=top;r<top+5;r++)for(let i=0;i<14;i++)style(String.fromCharCode(66+i)+r,{numFmt:'0.0%'});
     for(const top of [5,13,21,29,37,45])for(let r=top;r<top+5;r++)style('N'+r,{fill:{type:'pattern',pattern:'solid',fgColor:{argb:'FFEDEDED'}}});
     const t=m.stamp,p=v=>String(v).padStart(2,'0'),day=t?`${p(t.getDate())}-${p(t.getMonth()+1)}-${t.getFullYear()}`:'2026';
-    ws.getCell('A1').value=`ข้อมูลถึงเดือน ${MO[m.M-1]} ${D.year}${t?` ดึงเมื่อ ${day} ${p(t.getHours())}:${p(t.getMinutes())} น.`:''} (${D.file}) ยอดขายไม่รวม VAT`;
+    ws.getCell('A1').value=`ข้อมูลถึงเดือน ${MO[m.M-1]} 2026${t?` ดึงเมื่อ ${day} ${p(t.getHours())}:${p(t.getMinutes())} น.`:''} (${m.file}) ยอดขายไม่รวม VAT`;
     wb.calcProperties.fullCalcOnLoad=true;
     save(`Target_Sales_in_Y2026_${day}.xlsx`,await wb.xlsx.writeBuffer());
     $('st').textContent='บันทึกไฟล์ Excel แล้ว';
@@ -181,32 +286,18 @@ function save(name,data){const u=URL.createObjectURL(new Blob([data],{type:'appl
 
 // ---- Google Drive
 const lib=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(Error('โหลดตัวอ่าน Excel ไม่ได้'));document.head.append(s)});
-function read(b,file){
-  const wb=XLSX.read(b,{type:'base64'}),R=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:null});
-  const hi=R.findIndex(r=>r.includes('CUSTSAP'));if(hi<0)throw Error('ไม่พบหัวตาราง CUSTSAP ในไฟล์');
-  const c=n=>{const i=R[hi].indexOf(n);if(i<0)throw Error('ไม่พบคอลัมน์ '+n);return i},cu=c('CUSTSAP'),nm=c('CUSTOMER NAME'),br=c('BRANCH'),yy=c('YEAR'),mm=c('MONTH'),am=c('Total Amount');
-  const stamp=R.slice(0,hi).flat().find(x=>typeof x==='string'&&x.includes('วันเวลาที่ดึงข้อมูล'))||'';
-  const num=v=>typeof v==='number'?v:Number(String(v??0).replace(/,/g,''));
-  let total=null,all=0,other=0;const Yr={};
-  for(const r of R.slice(hi+1)){const id=String(r[cu]??'').trim();if(!id)continue;const v=num(r[am]);if(!Number.isFinite(v))throw Error('พบยอดที่ไม่ใช่ตัวเลข');
-    if(id==='Total'){total=v;continue}all+=v;
-    const k=CH.find(x=>String(r[nm]).includes(x[2]))?.[0];if(!k){other+=v;continue}
-    const g=((Yr[+r[yy]]??={})[+r[mm]]??=new Map()),q=k+'|'+r[br];g.set(q,(g.get(q)||0)+v)}
-  const year=Math.max(...Object.keys(Yr).map(Number));if(!Number.isFinite(year))throw Error('ไม่พบรายการขายของ 4 ห้างในไฟล์');
-  const months={};for(const m in Yr[year])months[m]=[...Yr[year][m]].map(([q,v])=>{const i=q.indexOf('|');return [q.slice(0,i),q.slice(i+1),v]});
-  return {file,stamp,year,months,total,other,bad:total!=null&&Math.abs(total-all)>1};
-}
+function read(b){const wb=XLSX.read(b,{type:'base64'});return snap(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:null}),CH)}
 // ---- data from the user's own Apps Script (link and key stay on this device)
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del:k=>localStorage.removeItem(k)};
 const hm=d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} น.`;
 async function show(j){
   await lib();
   const c=j.config;CH=c.ch;HIST=c.hist;XT=c.xt;
-  const next=read(j.file.data,j.file.name);
-  const keep=['c1','c2'].map(i=>$(i).value);D=next;
+  const s=read(j.file.data);merge(H,j.history);addSnap(H,s,j.file.name);meta={other:s.other,bad:s.bad};
+  const keep=['c1','c2'].map(i=>$(i).value);
   for(const i of['c1','c2'])$(i).innerHTML='<option value="all">รวม 4 ห้าง</option>'+CH.map(c=>`<option value="${esc(c[0])}">${esc(c[1])}</option>`).join('');
   ['c1','c2'].forEach((i,n)=>$(i).value=keep[n]||'all');
-  $('app').hidden=false;$('setup').hidden=true;draw();$('xl').hidden=D.year!==2026;
+  $('app').hidden=false;$('setup').hidden=true;draw();
 }
 const ERR={key:'รหัสลับไม่ถูกต้อง',nofile:'ไม่พบไฟล์ sell-in (.xlsx) ในโฟลเดอร์',noconfig:'ไม่พบไฟล์ dashboard-data.json ในโฟลเดอร์'};
 async function get(c){
@@ -220,18 +311,18 @@ async function pull(){
   try{
     const j=await get(c);await show(j);j.at=Date.now();LS.set('last',j);
     $('st').textContent=`อ่านจาก Google Drive แล้วเมื่อ ${hm(new Date())}`;
-  }catch(e){const msg=e?.message||'อ่านข้อมูลไม่สำเร็จ';$('st').textContent=msg+(D?' ตัวเลขที่เห็นคือรอบก่อนหน้า':'');
-    if(D)$('warn').innerHTML='<div class="note">ดึงข้อมูลล่าสุดไม่ได้ ตัวเลขที่เห็นคือรอบก่อนหน้า</div>';else{$('se').textContent=msg;$('setup').hidden=false}}
+  }catch(e){const msg=e?.message||'อ่านข้อมูลไม่สำเร็จ';$('st').textContent=msg+(yms().length?' ตัวเลขที่เห็นคือรอบก่อนหน้า':'');
+    if(yms().length)$('warn').innerHTML='<div class="note">ดึงข้อมูลล่าสุดไม่ได้ ตัวเลขที่เห็นคือรอบก่อนหน้า</div>';else{$('se').textContent=msg;$('setup').hidden=false}}
   finally{busy=false;$('re').disabled=false}
 }
 $('setup').onsubmit=async e=>{e.preventDefault();const u=$('su').value.trim(),k=$('sk').value.trim();
   if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){$('se').textContent='ลิงก์ต้องขึ้นต้น https://script.google.com/ และลงท้าย /exec';return}
   $('se').textContent='';LS.set('cfg',{u,k});const b=e.target.querySelector('button');b.disabled=true;b.textContent='กำลังเชื่อมต่อ…';await pull();b.disabled=false;b.textContent='เชื่อมต่อ'};
 $('cfg').onclick=()=>{LS.del('cfg');LS.del('last');location.reload()};
-$('c1').onchange=()=>chart(model(D));$('c2').onchange=()=>branch(model(D));$('re').onclick=pull;
+$('re').onclick=pull;
 $('th').value=document.documentElement.dataset.theme||'auto';
-$('th').onchange=()=>{const t=$('th').value,r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t;try{localStorage.setItem('theme',t)}catch{}};
-let pw=0;new ResizeObserver(()=>{const w=$('plot').clientWidth;if(D&&w&&w!==pw){pw=w;chart(model(D))}}).observe($('plot'));
+$('th').onchange=()=>{const t=$('th').value,r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t;try{localStorage.setItem('theme',t)}catch{}};wire();
+let pw=0;new ResizeObserver(()=>{const w=$('plot').clientWidth;if(yms().length&&w&&w!==pw){pw=w;chart(model())}}).observe($('plot'));
 let ev=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('ins').hidden=false});
 $('ins').onclick=async()=>{await ev?.prompt();$('ins').hidden=true};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
